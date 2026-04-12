@@ -1,0 +1,75 @@
+server:
+  port: 8080
+  servlet:
+    async:
+      timeout: 180000
+  tomcat:
+    connection-timeout: 180000
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/ecommerce_ops?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: yourusername
+    password: yourpassword
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  #  data:
+  #    redis:
+  #      host: localhost
+  #      port: 6379
+  #      password:
+  #      database: 0
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+jwt:
+  secret: ecommerce-ops-secret-key-2026-super-long-random-string
+  expiration: 86400000
+
+ai:
+  api-url: https://api.siliconflow.cn/v1/chat/completions
+  api-key: yourapikey
+  model: "Pro/deepseek-ai/DeepSeek-R1"
+
+tencent:
+  secret-id: yoursecretid
+  secret-key: yoursecretkey
+  image-gen:
+    host: aiart.tencentcloudapi.com
+    service: aiart
+    version: 2022-12-29
+    action: TextToImageLite
+    region: ap-guangzhou
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.ecommerce: debug
+    com.baomidou.mybatisplus: debug
+
+app:
+  image:
+    save-dir: ./img/
+    base-url: http://localhost:8080

@@ -1,0 +1,35 @@
+# 依赖目录
+node_modules/
+node_modules
+
+# AI生成图片
+dsyy/img/*.png
+dsyy/img/*.jpg
+
+# 依赖目录
+node_modules/
+/node_modules
+
+# 日志文件
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 构建输出目录
+/dist
+/build
+
+# IDE 配置文件
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
