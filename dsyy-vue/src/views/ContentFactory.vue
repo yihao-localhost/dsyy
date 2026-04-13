@@ -2,7 +2,7 @@
   <div class="content-factory">
     <el-tabs v-model="activeTab" type="card" class="factory-tabs">
 
-      <!-- ===== Tab 1: AI文案生成（原有功能，完整保留） ===== -->
+      <!-- ===== Tab 1: AI文案生成 ===== -->
       <el-tab-pane label="✍️ AI文案生成" name="copy">
         <el-row :gutter="20">
           <!-- AI生成区 -->
@@ -317,11 +317,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { UploadFilled, RefreshRight, ZoomIn } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 
 // ===================== 公共 =====================
+const router = useRouter()
 const activeTab = ref('copy')
 const products = ref([])
 
@@ -383,8 +385,10 @@ async function loadList() {
 
 async function publishContent(item) {
   await request.put(`/marketing/${item.id}/publish`)
-  ElMessage.success('已发布')
+  ElMessage.success('文案已发布，即将跳转到平台渠道页面')
   loadList()
+  item.status = 'PUBLISHED'
+  setTimeout(() => router.push('/channels'), 1200)
 }
 
 function copyText(text) {
@@ -523,12 +527,11 @@ function downloadImage() {
 async function downloadImageFromUrl(url, filename) {
   if (!url) return
   try {
-    // 兼容可能残留的老数据
     const cleanUrl = url.replace(/\\u0026/g, '&')
     
     const res = await request.get('/marketing/image/proxy-download', {
       params: { url: cleanUrl },
-      responseType: 'blob' // 必须指明是二进制流
+      responseType: 'blob'
     })
     
     const blobUrl = URL.createObjectURL(res.data || res)
@@ -559,9 +562,10 @@ async function loadImageList() {
 
 async function publishImage(item) {
   await request.put(`/marketing/image/${item.id}/publish`)
-  ElMessage.success('已发布')
+  ElMessage.success('图片已发布，即将跳转到平台渠道页面')
   loadImageList()
   item.status = 'PUBLISHED'
+  setTimeout(() => router.push('/channels'), 1200)
 }
 
 function previewImg(item) {

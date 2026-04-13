@@ -74,7 +74,7 @@
           <el-date-picker v-model="form.timeRange" type="datetimerange" start-placeholder="开始" end-placeholder="结束" style="width:100%" />
         </el-form-item>
         <el-form-item label="预算(元)"><el-input-number v-model="form.budget" :min="0" :precision="2" style="width:100%" /></el-form-item>
-        <el-form-item label="促销规则"><el-input v-model="form.rules" type="textarea" :rows="3" placeholder='JSON格式，如：{"threshold":100,"reduce":20}' /></el-form-item>
+        <el-form-item label="活动详情"><el-input v-model="form.rules" type="textarea" :rows="3" placeholder="请输入活动详细规则说明，如：满100元减20元，全场通用，每人限用一次" /></el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible=false">取消</el-button>

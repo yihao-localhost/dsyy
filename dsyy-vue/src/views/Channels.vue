@@ -29,19 +29,10 @@
         <div style="display:flex; justify-content:space-between; align-items:center">
           <span>发布记录</span>
           <div style="display: flex; gap: 10px;">
-            <el-button 
-              type="success" 
-              size="small" 
-              plain
-              :disabled="!selectedChannel" 
-              @click="goToPublishPage">
+            <el-button type="success" size="small" plain :disabled="!selectedChannel" @click="goToPublishPage">
               前往发布页面
             </el-button>
-            <el-button 
-              type="primary" 
-              size="small" 
-              :disabled="!selectedChannel" 
-              @click="openPostDialog">
+            <el-button type="primary" size="small" :disabled="!selectedChannel" @click="openPostDialog">
               新增发布
             </el-button>
           </div>
@@ -65,9 +56,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="publishedAt" label="发布时间" width="170" />
-        
-        <el-table-column label="操作" width="90" fixed="right">
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
+            <el-button size="small" type="info" link @click="openDetailDialog(row)">详情</el-button>
             <el-button size="small" type="primary" link @click="openEditPostDialog(row)">编辑</el-button>
           </template>
         </el-table-column>
@@ -75,10 +66,22 @@
       <el-empty v-if="!posts.length && !loadingPosts" description="请选择渠道查看或暂无数据" />
     </el-card>
 
-    <el-dialog v-model="postDialogVisible" title="新增渠道发布记录" width="500px" :close-on-click-modal="false">
+    <!-- 新增发布弹窗 -->
+    <el-dialog v-model="postDialogVisible" title="新增渠道发布记录" width="560px" :close-on-click-modal="false">
       <el-form :model="postForm" :rules="rules" ref="postFormRef" label-width="90px">
         <el-form-item label="帖子标题" prop="title">
           <el-input v-model="postForm.title" placeholder="请输入帖子标题" />
+        </el-form-item>
+        <el-form-item label="帖子链接">
+          <el-input v-model="postForm.postUrl" placeholder="请输入帖子链接（可选）" />
+        </el-form-item>
+        <el-form-item label="帖子内容">
+          <el-input
+            v-model="postForm.content"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入帖子正文内容（可选）"
+          />
         </el-form-item>
         <el-form-item label="发布状态" prop="status">
           <el-radio-group v-model="postForm.status">
@@ -87,14 +90,46 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="发布时间" prop="publishedAt" v-if="postForm.status === 'PUBLISHED'">
-          <el-date-picker 
-            v-model="postForm.publishedAt" 
-            type="datetime" 
-            placeholder="请选择真实发布时间" 
+          <el-date-picker
+            v-model="postForm.publishedAt"
+            type="datetime"
+            placeholder="请选择真实发布时间"
             value-format="YYYY-MM-DD HH:mm:ss"
-            style="width: 100%" 
+            style="width: 100%"
           />
         </el-form-item>
+        <el-divider content-position="left">初始数据（可选）</el-divider>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="浏览量">
+              <el-input-number v-model="postForm.viewsCount" :min="0" style="width:100%" controls-position="right"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="点赞数">
+              <el-input-number v-model="postForm.likesCount" :min="0" style="width:100%" controls-position="right"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="评论数">
+              <el-input-number v-model="postForm.commentsCount" :min="0" style="width:100%" controls-position="right"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="分享数">
+              <el-input-number v-model="postForm.sharesCount" :min="0" style="width:100%" controls-position="right"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="转化单数">
+              <el-input-number v-model="postForm.conversions" :min="0" style="width:100%" controls-position="right"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <template #footer>
         <el-button @click="postDialogVisible = false">取消</el-button>
@@ -102,10 +137,22 @@
       </template>
     </el-dialog>
 
+    <!-- 修改发布记录弹窗 -->
     <el-dialog v-model="editPostDialogVisible" title="修改发布记录" width="600px" :close-on-click-modal="false">
       <el-form :model="editPostForm" :rules="rules" ref="editPostFormRef" label-width="90px">
         <el-form-item label="帖子标题" prop="title">
           <el-input v-model="editPostForm.title" placeholder="请输入帖子标题" />
+        </el-form-item>
+        <el-form-item label="帖子链接">
+          <el-input v-model="editPostForm.postUrl" placeholder="请输入帖子链接（可选）" />
+        </el-form-item>
+        <el-form-item label="帖子内容">
+          <el-input
+            v-model="editPostForm.content"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入帖子正文内容（可选）"
+          />
         </el-form-item>
         <el-form-item label="发布状态" prop="status">
           <el-radio-group v-model="editPostForm.status">
@@ -114,15 +161,14 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="发布时间" prop="publishedAt" v-if="editPostForm.status === 'PUBLISHED'">
-          <el-date-picker 
-            v-model="editPostForm.publishedAt" 
-            type="datetime" 
-            placeholder="请选择真实发布时间" 
+          <el-date-picker
+            v-model="editPostForm.publishedAt"
+            type="datetime"
+            placeholder="请选择真实发布时间"
             value-format="YYYY-MM-DD HH:mm:ss"
-            style="width: 100%" 
+            style="width: 100%"
           />
         </el-form-item>
-        
         <el-divider content-position="left">各项数据调整</el-divider>
         <el-row :gutter="20">
           <el-col :span="12">
@@ -162,6 +208,7 @@
       </template>
     </el-dialog>
 
+    <!-- 调整粉丝弹窗 -->
     <el-dialog v-model="channelDialogVisible" title="调整渠道粉丝数" width="400px" :close-on-click-modal="false">
       <el-form :model="channelForm" label-width="80px" @submit.prevent>
         <el-form-item label="粉丝数">
@@ -171,6 +218,54 @@
       <template #footer>
         <el-button @click="channelDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="savingChannel" @click="submitChannelEdit">保存修改</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 详情弹窗 -->
+    <el-dialog v-model="detailDialogVisible" title="发布记录详情" width="520px" :close-on-click-modal="true">
+      <el-descriptions :column="2" border size="small" v-if="detailPost">
+        <el-descriptions-item label="帖子标题" :span="2">
+          {{ detailPost.title || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="帖子链接" :span="2">
+          <el-link v-if="detailPost.postUrl" :href="detailPost.postUrl" target="_blank" type="primary">
+            {{ detailPost.postUrl }}
+          </el-link>
+          <span v-else>-</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="帖子内容" :span="2">
+          <span style="white-space: pre-wrap;">{{ detailPost.content || '-' }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="发布状态">
+          <el-tag size="small" :type="detailPost.status === 'PUBLISHED' ? 'success' : 'info'">
+            {{ detailPost.status === 'PUBLISHED' ? '已发布' : '草稿' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="发布时间">
+          {{ detailPost.publishedAt || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="浏览量">
+          <b>{{ formatNum(detailPost.viewsCount) }}</b>
+        </el-descriptions-item>
+        <el-descriptions-item label="点赞数">
+          <b>{{ formatNum(detailPost.likesCount) }}</b>
+        </el-descriptions-item>
+        <el-descriptions-item label="评论数">
+          <b>{{ formatNum(detailPost.commentsCount) }}</b>
+        </el-descriptions-item>
+        <el-descriptions-item label="分享数">
+          <b>{{ formatNum(detailPost.sharesCount) }}</b>
+        </el-descriptions-item>
+        <el-descriptions-item label="转化单数" :span="2">
+          <b style="color:#67C23A; font-size:16px">{{ detailPost.conversions ?? 0 }}</b> 单
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间" :span="2">
+          {{ detailPost.createdAt || '-' }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <template #footer>
+        <el-button @click="detailDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="switchToEdit">去编辑</el-button>
       </template>
     </el-dialog>
 
@@ -193,7 +288,6 @@ const rules = {
   publishedAt: [{ required: true, message: '请选择发布时间', trigger: 'change' }]
 }
 
-// 模拟获取当前时间
 function getCurrentTime() {
   const d = new Date()
   const pad = (n) => n < 10 ? '0' + n : n
@@ -220,31 +314,33 @@ async function selectChannel(id) {
   }
 }
 
-// ================= ✨ 独立按钮跳转发布页面 =================
 function goToPublishPage() {
-  const currentCh = channelOverview.value.find(c => c.channel.id === selectedChannel.value);
-  if (!currentCh) return;
-
+  const currentCh = channelOverview.value.find(c => c.channel.id === selectedChannel.value)
+  if (!currentCh) return
   const urlMap = {
     'XIAOHONGSHU': 'https://creator.xiaohongshu.com/publish/publish',
     'DOUYIN': 'https://creator.douyin.com/creator-micro/home',
     'WECHAT': 'https://mp.weixin.qq.com/',
     'WEIBO': 'https://weibo.com/',
     'BILIBILI': 'https://member.bilibili.com/platform/upload/text/new-article'
-  };
-
-  const targetUrl = urlMap[currentCh.channel.platform];
-  window.open(targetUrl, '_blank');
+  }
+  window.open(urlMap[currentCh.channel.platform], '_blank')
 }
 
 // ================= 新增发布记录 =================
 const postDialogVisible = ref(false)
 const savingPost = ref(false)
 const postFormRef = ref(null)
-const postForm = ref({ title: '', status: 'DRAFT', publishedAt: null })
+const postForm = ref({
+  title: '', postUrl: '', content: '', status: 'DRAFT', publishedAt: null,
+  viewsCount: 0, likesCount: 0, commentsCount: 0, sharesCount: 0, conversions: 0
+})
 
 function openPostDialog() {
-  postForm.value = { title: '', status: 'DRAFT', publishedAt: getCurrentTime() }
+  postForm.value = {
+    title: '', postUrl: '', content: '', status: 'DRAFT', publishedAt: getCurrentTime(),
+    viewsCount: 0, likesCount: 0, commentsCount: 0, sharesCount: 0, conversions: 0
+  }
   postDialogVisible.value = true
   if (postFormRef.value) postFormRef.value.clearValidate()
 }
@@ -252,20 +348,16 @@ function openPostDialog() {
 async function submitPost() {
   if (!selectedChannel.value) return
   await postFormRef.value.validate()
-  
   savingPost.value = true
   try {
     const payload = { ...postForm.value }
     if (payload.publishedAt) payload.publishedAt = payload.publishedAt.replace('T', ' ')
     if (payload.status === 'DRAFT') payload.publishedAt = null
-
     await request.post(`/channels/${selectedChannel.value}/posts`, payload)
-    
     ElMessage.success('新增记录成功')
     postDialogVisible.value = false
     selectChannel(selectedChannel.value)
     loadOverview()
-    
     if (payload.status === 'PUBLISHED') {
       setTimeout(() => goToPublishPage(), 600)
     }
@@ -288,33 +380,25 @@ function openEditPostDialog(row) {
   if (!editPostForm.value.publishedAt) {
     editPostForm.value.publishedAt = getCurrentTime()
   }
-  originalPostStatus = row.status 
+  originalPostStatus = row.status
   editPostDialogVisible.value = true
   if (editPostFormRef.value) editPostFormRef.value.clearValidate()
 }
 
 async function submitEditPost() {
   await editPostFormRef.value.validate()
-  
   savingEditPost.value = true
   try {
     const payload = { ...editPostForm.value }
-    
-    // ✨ 核心：清洗历史数据带的 T
     if (payload.publishedAt) payload.publishedAt = payload.publishedAt.replace('T', ' ')
     if (payload.createdAt)   payload.createdAt   = payload.createdAt.replace('T', ' ')
     if (payload.updatedAt)   payload.updatedAt   = payload.updatedAt.replace('T', ' ')
-
     if (payload.status === 'DRAFT') payload.publishedAt = null
-
     await request.put(`/channels/posts/${payload.id}`, payload)
-    
     ElMessage.success('发布记录修改成功')
     editPostDialogVisible.value = false
     selectChannel(selectedChannel.value)
     loadOverview()
-    
-    // 状态流转触发跳转
     if (originalPostStatus !== 'PUBLISHED' && payload.status === 'PUBLISHED') {
       ElMessage.info('状态已更新为发布，即将跳转网页...')
       setTimeout(() => goToPublishPage(), 800)
@@ -324,6 +408,20 @@ async function submitEditPost() {
   } finally {
     savingEditPost.value = false
   }
+}
+
+// ================= 详情弹窗 =================
+const detailDialogVisible = ref(false)
+const detailPost = ref(null)
+
+function openDetailDialog(row) {
+  detailPost.value = { ...row }
+  detailDialogVisible.value = true
+}
+
+function switchToEdit() {
+  detailDialogVisible.value = false
+  openEditPostDialog(detailPost.value)
 }
 
 // ================= 修改渠道粉丝数 =================

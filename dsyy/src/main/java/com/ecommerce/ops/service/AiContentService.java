@@ -41,7 +41,6 @@ public class AiContentService extends ServiceImpl<MarketingContentMapper, Market
         Product product = productId != null ? productService.getById(productId) : null;
         String userPrompt = buildUserPrompt(product, contentType, keywords);
 
-        // ★ 修复1: 配置超时 —— R1推理模型可能需要较长时间
         HttpClient httpClient = HttpClient.create()
                 .responseTimeout(Duration.ofSeconds(120));
 
@@ -73,7 +72,6 @@ public class AiContentService extends ServiceImpl<MarketingContentMapper, Market
                     .block();
         } catch (Exception e) {
             log.error("AI接口调用失败", e);
-            // ★ 修复2: 不生成兜底文案，直接抛异常让前端处理
             throw new RuntimeException("AI接口调用失败: " + e.getMessage());
         }
 
@@ -94,10 +92,7 @@ public class AiContentService extends ServiceImpl<MarketingContentMapper, Market
         Map<?, ?> message = (Map<?, ?>) choices.get(0).get("message");
         String content = (String) message.get("content");
 
-        // ★ 修复3: R1推理模型的content可能为null，回答在reasoning_content中
-        //    或者content中混有<think>标签，需要清理
         if (content == null || content.isBlank()) {
-            // 尝试从 reasoning_content 获取（部分R1模型会这样返回）
             String reasoning = (String) message.get("reasoning_content");
             if (reasoning != null && !reasoning.isBlank()) {
                 log.warn("content为空，reasoning_content有内容，可能需要更换为非推理模型");
@@ -105,7 +100,6 @@ public class AiContentService extends ServiceImpl<MarketingContentMapper, Market
             throw new RuntimeException("AI未生成有效文案内容，请重试或更换模型");
         }
 
-        // ★ 修复4: 清理R1模型可能混入的<think>标签
         content = cleanThinkingTags(content);
 
         if (content.isBlank()) {

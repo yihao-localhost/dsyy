@@ -143,7 +143,7 @@
 
         <el-divider content-position="left">商品明细</el-divider>
         <el-table :data="orderItems" border size="small" style="margin-bottom:10px">
-          <!-- 商品下拉：来自 GET /api/products，选中后自动回填名称和单价 -->
+          <!-- 商品下拉 -->
           <el-table-column label="选择商品" width="220">
             <template #default="{ row }">
               <el-select
@@ -260,7 +260,7 @@ const statusMap  = { PENDING: '待付款', PAID: '已付款', SHIPPED: '已发�
 const statusType = { PENDING: 'warning', PAID: 'primary', SHIPPED: '', COMPLETED: 'success', CANCELLED: 'info' }
 const channelMap = { WECHAT: '微信', DOUYIN: '抖音', XIAOHONGSHU: '小红书', DIRECT: '直接访问' }
 
-// ── 列表 ──────────────────────────────────────────────
+// ── 列表 ──
 const query   = ref({ page: 1, size: 10, keyword: '', status: null })
 const orders  = ref([])
 const total   = ref(0)
@@ -287,7 +287,7 @@ async function updateStatus(id, status) {
   loadData()
 }
 
-// ── 活动下拉 ───────────────────────────────────────────
+// ── 活动下拉 ──
 const activePromotions = ref([])
 
 async function loadActivePromotions() {
@@ -297,7 +297,7 @@ async function loadActivePromotions() {
   } catch { activePromotions.value = [] }
 }
 
-// ── 商品下拉（支持远程搜索） ────────────────────────────
+// ── 商品下拉 ──
 const productOptions = ref([])
 const productLoading = ref(false)
 // 缓存完整商品对象，用于选中时回填
@@ -324,7 +324,7 @@ function onProductSelect(row, productId) {
   calcTotal()
 }
 
-// ── 详情（只读） ───────────────────────────────────────
+// ── 详情（只读） ───
 const detailVisible = ref(false)
 const currentOrder  = ref({})
 const detailItems   = ref([])
@@ -336,7 +336,7 @@ async function viewDetail(row) {
   detailVisible.value = true
 }
 
-// ── 新增订单 ───────────────────────────────────────────
+// ── 新增订单 ──
 const dialogVisible = ref(false)
 const saving        = ref(false)
 const formRef       = ref(null)

@@ -100,8 +100,8 @@ public class OrderService extends ServiceImpl<OrderInfoMapper, OrderInfo> {
 
         // 更新订单基本信息
         order.setId(id);
-        order.setOrderNo(originalOrder.getOrderNo()); // 保持原有订单号不变
-        order.setCreatedAt(originalOrder.getCreatedAt()); // 保持原有创建时间
+        order.setOrderNo(originalOrder.getOrderNo());
+        order.setCreatedAt(originalOrder.getCreatedAt());
         updateById(order);
 
         // 删除原始订单项

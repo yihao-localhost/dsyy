@@ -36,6 +36,6 @@ public class PromotionService extends ServiceImpl<PromotionMapper, Promotion> {
         List<Promotion> expired = list(new LambdaQueryWrapper<Promotion>()
                 .eq(Promotion::getStatus, "ACTIVE").lt(Promotion::getEndTime, now));
         expired.forEach(p -> { p.setStatus("ENDED"); updateById(p); });
-        // 到达开始时间的草稿 → ACTIVE (如果需要自动激活)
+        // 到达开始时间的草稿 → ACTIVE
     }
 }

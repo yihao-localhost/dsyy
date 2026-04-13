@@ -63,15 +63,15 @@ public class ImageGenService {
         }
 
         try {
-            // 1. 提交生图任务
+            // 提交生图任务
             String jobId = submitJob(prompt, resolution, base64Image);
             log.info("已提交生图任务, JobId={}", jobId);
 
-            // 2. 轮询查询任务结果 (最多等 60 秒)
-            String tencentImageUrl = pollJobResult(jobId, 30, 2000);
+            // 轮询查询任务结果 (最多等 120 秒)
+            String tencentImageUrl = pollJobResult(jobId, 60, 2000);
             log.info("生图成功，腾讯云临时URL={}", tencentImageUrl);
 
-            // 3. 下载图片并保存到本地硬盘
+            // 下载图片并保存到本地硬盘
             return downloadAndSaveToLocalDisk(tencentImageUrl);
 
         } catch (Exception e) {
@@ -81,13 +81,13 @@ public class ImageGenService {
     }
 
     /**
-     * 步骤 1: 提交任务
+     * 提交任务
      */
     private String submitJob(String prompt, String resolution, String base64Image) throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("Prompt", prompt);
         body.put("Resolution", resolution != null && !resolution.isBlank() ? resolution : "1024:1024");
-        body.put("LogoAdd", 0); // 去除水印
+        body.put("LogoAdd", 0);
 
         // 如果有参考图，加入 Images 参数 (转为图生图)
         if (base64Image != null && !base64Image.isBlank()) {
@@ -107,9 +107,8 @@ public class ImageGenService {
     }
 
     /**
-     * 步骤 2: 轮询查询结果
+     * 轮询查询结果
      */
-// 步骤 2: 轮询查询结果
     private String pollJobResult(String jobId, int maxRetries, long sleepMillis) throws Exception {
         Map<String, Object> body = new HashMap<>();
         body.put("JobId", jobId);
@@ -133,14 +132,14 @@ public class ImageGenService {
                 String errorMsg = extractJsonField(responseJson, "JobErrorMsg");
                 throw new RuntimeException("云端生成失败: " + errorMsg);
             }
-            // 1 或 2 继续循环排队等待
+            // 继续循环排队等待
             log.info("任务排队中... 第 {} 次查询", i + 1);
         }
         throw new RuntimeException("图片生成超时 (超过 " + (maxRetries * sleepMillis / 1000) + " 秒)");
     }
 
     /**
-     * 步骤 3: 从腾讯云 URL 下载图片保存到本地
+     * 从腾讯云 URL 下载图片保存到本地
      */
     private String downloadAndSaveToLocalDisk(String imageUrl) {
         try {
@@ -174,7 +173,7 @@ public class ImageGenService {
         }
     }
 
-    // ===================== 腾讯云 API v3 签名 (需要传入 action) =====================
+    // ===================== 腾讯云 API v3 签名 =====================
 
     private String callTencentApi(String bodyJson, String action) throws Exception {
         long timestamp = System.currentTimeMillis() / 1000;
@@ -206,7 +205,6 @@ public class ImageGenService {
         conn.setRequestProperty("Authorization", authorization);
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         conn.setRequestProperty("Host", HOST);
-        // ✨ 这里动态传入 Action
         conn.setRequestProperty("X-TC-Action", action);
         conn.setRequestProperty("X-TC-Timestamp", String.valueOf(timestamp));
         conn.setRequestProperty("X-TC-Version", VERSION);
@@ -222,12 +220,12 @@ public class ImageGenService {
         return resp;
     }
 
-    // JSON 解析和签名工具方法保持不变
+    // JSON 解析和签名工具方法
     private String extractJsonField(String json, String field) {
         String key = "\"" + field + "\":\"";
         int start = json.indexOf(key);
         if (start < 0) {
-            // 尝试匹配数字类型的状态码 (没有双引号)
+            // 尝试匹配数字类型的状态码
             key = "\"" + field + "\":";
             start = json.indexOf(key);
             if (start < 0) return null;

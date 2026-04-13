@@ -113,7 +113,7 @@ CREATE TABLE promotion (
     type            VARCHAR(30)   NOT NULL
                     COMMENT 'FULL_REDUCE=满减 / DISCOUNT=折扣 / FLASH_SALE=限时秒杀 / COUPON=优惠券 / BUNDLE=组合促销',
     description     TEXT,
-    rules           JSON          COMMENT '促销规则JSON，如{"threshold":100,"reduce":20}',
+    rules           TEXT,
     start_time      DATETIME      NOT NULL,
     end_time        DATETIME      NOT NULL,
     status          VARCHAR(20)   NOT NULL DEFAULT 'DRAFT'
