@@ -52,7 +52,7 @@
           <el-icon class="collapse-btn" @click="isCollapse = !isCollapse">
             <Fold v-if="!isCollapse" /><Expand v-else />
           </el-icon>
-          <span class="page-title">{{ $route.meta.title }} | 首页仪表</span>
+          <span class="page-title">{{ $route.meta.title }}</span>
         </div>
         <div class="header-right">
           <span class="date">{{ currentDate }}</span>
@@ -110,7 +110,7 @@ const handleCommand = (cmd) => {
 }
 .header-left { display: flex; align-items: center; gap: 12px; }
 .collapse-btn { cursor: pointer; font-size: 20px; }
-.page-title { font-size: 14px; color: #606266; }
+.page-title { font-size: 16px; color: #606266; }
 .header-right { display: flex; align-items: center; gap: 20px; }
 .date { color: #909399; font-size: 13px; }
 .user-info { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #606266; }
