@@ -7,7 +7,7 @@
           <div class="stat-label">今日销售额</div>
           <div class="stat-value money">¥{{ todayStats.totalAmount?.toLocaleString() || '0' }}</div>
           <div class="stat-trend" :class="todayStats.amountGrowth >= 0 ? 'up' : 'down'">
-            {{ todayStats.amountGrowth >= 0 ? '↑' : '↓' }}{{ Math.abs(todayStats.amountGrowth || 0) }}%
+            较昨日{{ todayStats.amountGrowth >= 0 ? '↑' : '↓' }}{{ Math.abs(todayStats.amountGrowth || 0) }}%
           </div>
           <div class="top-products-list">
             <div class="top-product-item" v-for="(product, index) in todayTopRevenueProducts" :key="index">
@@ -24,7 +24,7 @@
           <div class="stat-label">今日订单</div>
           <div class="stat-value">{{ todayStats.orderCount || 0 }}</div>
           <div class="stat-trend" :class="todayStats.orderGrowth >= 0 ? 'up' : 'down'">
-            {{ todayStats.orderGrowth >= 0 ? '↑' : '↓' }}{{ Math.abs(todayStats.orderGrowth || 0) }}%
+            较昨日{{ todayStats.orderGrowth >= 0 ? '↑' : '↓' }}{{ Math.abs(todayStats.orderGrowth || 0) }}%
           </div>
           <div class="top-products-list">
             <div class="top-product-item" v-for="(product, index) in todayTopOrderProducts" :key="index">
@@ -112,33 +112,28 @@ function renderTrendChart() {
 
 function renderTopChart() {
   const chart = echarts.init(topChart.value)
+  const reversedProducts = [...topProducts.value].reverse()
   chart.setOption({
     tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      formatter: function(params) {
-        const productIndex = params[0].dataIndex;
-        const originalProduct = topProducts.value[topProducts.value.length - 1 - productIndex];
-        return `${originalProduct.name}<br/>销量: ${params[0].value}`;
+      trigger: 'item',
+      formatter: (params) => {
+        return `商品名称：${params.name}<br/>销量：${params.value}`
       }
     },
     xAxis: { type: 'value' },
     yAxis: {
       type: 'category',
-      data: topProducts.value.map(p => p.name).reverse(),
+      data: reversedProducts.map(p => p.name),
       axisLabel: {
         overflow: 'truncate',
-        width: 100,
         margin: 10,
-        align: 'right',
-        formatter: function(value) {
-          return value.length > 6 ? value.substring(0, 6) + '...' : value;
-        }
+        width: 110,
+        fontSize: 13
       }
     },
     series: [{
       type: 'bar',
-      data: topProducts.value.map(p => p.salesCount).reverse(),
+      data: reversedProducts.map(p => p.salesCount),
       itemStyle: { color: '#67C23A' },
       label: {
         show: true,
@@ -146,7 +141,7 @@ function renderTopChart() {
         fontSize: 12
       }
     }],
-    grid: { left: 100, right: 40, top: 10, bottom: 20 }
+    grid: { left: 120, right: 40, top: 10, bottom: 20 }
   })
 }
 
